@@ -6,8 +6,11 @@ AB". Funktionaliteten är samlad under olika underrubriker beroende på vilken d
 
 ### Innehåll
 
-- Users
-- City
+- [Users](#users)
+- [City](#city)
+- [Bikes](#bikes)
+- [Booking](#booking)
+- [Invoice](#invoice)
 
 ## USERS
 
@@ -34,23 +37,23 @@ Result:
 {
     "users": [
         {
-            "id": 202311230001,
+            "id": 2101010001,
             "role": "customer",
             "first_name": "John",
             "last_name": "Doe",
-            "phone": "555-1234",
+            "phone": "123456789",
             "mail": "john.doe@example.com",
-            "balance": 100.5,
+            "balance": 50,
             "subscriber": 1
         },
         {
-            "id": 202311230002,
+            "id": 2101020002,
             "role": "customer",
             "first_name": "Jane",
             "last_name": "Smith",
-            "phone": "555-5678",
+            "phone": "987654321",
             "mail": "jane.smith@example.com",
-            "balance": 50.25,
+            "balance": 30,
             "subscriber": 0
         },
     ...
@@ -64,21 +67,60 @@ Result:
 GET /v1/users/id/[user_id]
 ```
 
-Result for "202311230001":
+Result for "2101010001":
 ```
 {
-    "users": [
-        {
-            "id": 202311230001,
-            "role": "customer",
-            "first_name": "John",
-            "last_name": "Doe",
-            "phone": "555-1234",
-            "mail": "john.doe@example.com",
-            "balance": 100.5,
-            "subscriber": 1
-        }
-    ]
+    "user": {
+        "id": 2101010001,
+        "role": "customer",
+        "first_name": "John",
+        "last_name": "Doe",
+        "phone": "123456789",
+        "mail": "john.doe@example.com",
+        "balance": 50,
+        "subscriber": 1
+    }
+}
+```
+
+### Hämta en kunds bokningshistorik
+
+```
+GET /v1/users/history/[user_id]
+```
+
+Result for "2101010001":
+```
+{
+    "user": {
+        "id": 1,
+        "bike_id": 1,
+        "user_id": 2101010001,
+        "start_time": "2023-11-20 08:00:00",
+        "start_location": "59.3293, 18.0686",
+        "stop_time": "2023-11-20 09:30:00",
+        "stop_location": "59.3293, 18.0686",
+        "price": 10
+    }
+}
+```
+
+### Hämta en kunds fakturor
+
+```
+GET /v1/users/invoice/[user_id]
+```
+
+Result for "2101010001":
+```
+{
+    "user": {
+        "id": 1,
+        "log_id": 1,
+        "user_id": 2101010001,
+        "total_price": 10,
+        "status": "pending"
+    }
 }
 ```
 
@@ -88,28 +130,28 @@ Result for "202311230001":
 GET /v1/users/name/[name]
 ```
 
-Result for "John":
+Result for "john":
 ```
 {
-    "user": [
+    "users": [
         {
-            "id": 202311230001,
+            "id": 2101010001,
             "role": "customer",
             "first_name": "John",
             "last_name": "Doe",
-            "phone": "555-1234",
+            "phone": "123456789",
             "mail": "john.doe@example.com",
-            "balance": 100.5,
+            "balance": 50,
             "subscriber": 1
         },
         {
-            "id": 202311240003,
+            "id": 2101030003,
             "role": "customer",
-            "first_name": "alice",
+            "first_name": "Alice",
             "last_name": "Johnson",
-            "phone": "666-9876",
+            "phone": "555111222",
             "mail": "alice.johnson@example.com",
-            "balance": 75.75,
+            "balance": 20,
             "subscriber": 1
         }
     ]
@@ -135,14 +177,24 @@ role
 balance
 subscriber
 ```
+Result:
+```
+status(200) - 'User created successfully'
+```
+Possible errors (if 'id' already exists):
+```
+status(500) 'Validation error' 
+```
 
 ### Uppdatera en användare
 ```
 PUT /v1/users/id/[user_id]
 ```
-Required parameters:
+
+Please note that "id" can't be updated.
+
+Optional parameters:
 ```
-id
 role
 first_name
 last_name
@@ -175,4 +227,551 @@ status(200) 'User successfully deleted'
 Possible errors (besides from db-errors):
 ```
 status(404) 'User doesn't exist'
+```
+
+## CITY
+
+En stad har följande attribut:
+```
+id
+name
+bounds
+```
+
+### Hämta alla städer
+
+```
+GET /v1/city
+```
+
+Result:
+```
+{
+    "city": [
+        {
+            "id": 1,
+            "name": "Stockholm",
+            "bounds": "[[17.7606917,59.3917673],[17.762308,59.3887845],[17.7750968,59.3835394]...]
+        }
+    ...
+    ]
+}
+```
+
+### Hämta EN stad via id
+
+```
+GET /v1/city/id/[city_id]
+```
+
+Result for "2":
+```
+{
+    "city": {
+        "id": 2,
+        "name": "Göteborg",
+        "bounds": "[[11.231564,57.6546144],[11.2405782,57.6483777],[11.2595653,57.6352304]...]
+    }
+}
+```
+
+### Skapa en stad
+
+```
+POST /v1/city
+```
+Required parameters:
+```
+id
+name
+bounds
+```
+
+Result:
+```
+status(200) - 'City created successfully'
+```
+Possible errors (if 'id' already exists):
+```
+status(500) 'Validation error'
+```
+
+### Uppdatera en stad
+```
+PUT /v1/city/id/[city_id]
+```
+
+Please note that "id" can't be updated.
+Optional parameters:
+```
+name
+bounds
+```
+Result:
+```
+status(200) - 'City updated successfully'
+```
+Possible errors (besides from db-errors):
+```
+status(404) 'City doesn't exist'
+```
+
+### Ta bort en stad
+```
+DELETE /v1/city/id/[city_id]
+```
+Required parameters:
+```
+id
+```
+Result:
+```
+status(200) 'City successfully deleted'
+```
+Possible errors (besides from db-errors):
+```
+status(404) 'City doesn't exist'
+```
+
+## BIKES
+
+En cykel har följande attribut:
+```
+id,
+battery
+city_id
+speed
+position
+state
+disabled
+```
+
+### Hämta alla cyklar
+
+```
+GET /v1/bikes
+```
+
+Result:
+```
+{
+    "bike": [
+        {
+            "id": 1,
+            "battery": 80,
+            "city_id": 1,
+            "speed": 25,
+            "position": "59.3293, 18.0686",
+            "state": "active",
+            "disabled": 0
+        },
+        {
+            "id": 2,
+            "battery": 60,
+            "city_id": 2,
+            "speed": 22.5,
+            "position": "59.3099, 18.0752",
+            "state": "inactive",
+            "disabled": 1
+        },
+    ...
+    ]
+}
+```
+
+### Skapa en cykel
+
+```
+POST /v1/bikes
+```
+Required parameters:
+```
+id
+battery
+city_id
+position
+```
+
+Optional parameters:
+```
+speed
+state
+```
+Result:
+```
+status(200) - 'Bike created successfully'
+```
+Possible errors (if 'id' already exists):
+```
+status(500) 'Validation error'
+```
+...or
+```
+status(400) 'position' is not formatted correctly'
+status(400) 'state' must be one of: "occupied", "available", "disabled"'
+```
+
+### Uppdatera en cykel
+
+```
+PUT /v1/bikes/id/[bike_id]
+```
+
+Please note that "id" can't be updated.
+
+Optional parameters:
+```
+battery
+city_id
+position
+speed
+state
+```
+Result:
+```
+status(200) - 'Bike updated successfully'
+```
+Possible errors (if 'id' already exists):
+```
+status(500) 'Validation error'
+```
+...or
+```
+status(400) 'position' is not formatted correctly'
+status(400) 'state' must be one of: "occupied", "available", "disabled"'
+```
+
+### Hämta EN cykel via id
+
+```
+GET /v1/bikes/id/[bike_id]
+```
+
+Result for "4":
+```
+{
+    "bike": {
+        "id": 4,
+        "battery": 70,
+        "city_id": 4,
+        "speed": 20,
+        "position": "59.8586, 17.6389",
+        "state": "occupied"
+    }
+}
+```
+
+### Hämta alla *tillgängliga* cyklar i en specifik stad via stadens id
+
+```
+GET /v1/bikes/available/[city_id]
+```
+
+Result for "5":
+```
+{
+    "bikes": [
+        {
+            "id": 5,
+            "battery": 75,
+            "city_id": 5,
+            "speed": 0,
+            "position": "58.4108, 15.6214",
+            "state": "available"
+        }
+    ]
+}
+```
+
+### Hämta alla cyklar i en stad via sökning på stadens namn
+
+```
+GET /v1/bikes/search/[name]
+```
+
+Result for "s":
+```
+{
+    "bikes": [
+        {
+            "id": 1,
+            "battery": 80,
+            "city_id": 1,
+            "speed": 25,
+            "position": "59.3293, 18.0686",
+            "state": "occupied",
+            "city": "Stockholm"
+        },
+        {
+            "id": 2,
+            "battery": 60,
+            "city_id": 1,
+            "speed": 0,
+            "position": "59.3099, 18.0752",
+            "state": "disabled",
+            "city": "Stockholm"
+        },
+        {
+            "id": 4,
+            "battery": 70,
+            "city_id": 4,
+            "speed": 20,
+            "position": "59.8586, 17.6389",
+            "state": "occupied",
+            "city": "Uppsala"
+        }
+    ]
+}
+```
+
+### Radera en cykel
+
+```
+DELETE /v1/bikes/id/[bike_id]
+```
+
+Required parameters:
+```
+id
+```
+Result:
+```
+status(200) 'Bike successfully deleted'
+```
+Possible errors (besides from db-errors):
+```
+status(404) 'Bike doesn't exist'
+```
+
+## BOOKING
+
+En bokning har följande attribut:
+```
+id
+bike_id
+user_id
+start_time
+start_location
+stop_time
+stop_location
+price FLOAT
+```
+
+### Hämta alla bokningar
+
+```
+GET /v1/booking
+```
+
+Result:
+```
+{
+    "booking": [
+        {
+            "id": 1,
+            "bike_id": 1,
+            "user_id": 2101010001,
+            "start_time": "2023-11-20 08:00:00",
+            "start_location": "59.3293, 18.0686",
+            "stop_time": "2023-11-20 09:30:00",
+            "stop_location": "59.3293, 18.0686",
+            "price": 10
+        },
+        {
+            "id": 2,
+            "bike_id": 3,
+            "user_id": 2101030003,
+            "start_time": "2023-11-20 10:45:00",
+            "start_location": "55.6044, 13.0038",
+            "stop_time": "2023-11-20 12:15:00",
+            "stop_location": "55.6044, 13.0038",
+            "price": 15.5
+        },
+    ...
+    ]
+}
+```
+
+### Hämta alla pågående resor
+```
+GET /v1/booking/ongoing
+```
+
+Result:
+```
+{
+    "booking": [
+        {
+            "id": 3,
+            "bike_id": 5,
+            "user_id": 2101050005,
+            "start_time": "2023-11-20 14:30:00",
+            "start_location": "58.4108, 15.6214",
+            "stop_time": "",
+            "stop_location": "",
+            "price": 20
+        }
+    ]
+}
+```
+
+### Skapa en bokning
+
+```
+POST /v1/booking
+```
+Required parameters:
+```
+id,
+bike_id,
+user_id,
+```
+
+Result:
+```
+status(200) - 'Booking created successfully'
+```
+Possible errors (if 'id' already exists):
+```
+status(500) 'Validation error'
+```
+...or
+```
+User-related:
+    status(400) 'User doesn't exist'
+    status(400) 'Balance is too low'
+    status(400) 'User already has an active booking'
+
+Bike-related:
+    status(400) 'Bike doesn't exist'
+    status(400) 'Bike is not available'
+```
+
+### Uppdatera bokning - (markera resa som avslutad)
+
+```
+PUT /v1/booking/id[booking_id]
+```
+
+Please be aware that this method can only
+mark a trip as finished. All bookings will be saved
+to keep track of all trips and rent-outs. To edit a
+booking, please turn to "Invoice" instead.
+
+No parameters are required.
+
+Result:
+```
+status(200) - "Booking successfully updated. Trip is now stopped"
+```
+Possible errors:
+```
+status(404) "Booking doesn't exist"
+status(400) "Trip is already stopped"
+```
+
+## INVOICE
+
+En faktura har följande attribut:
+```
+id,
+log_id,
+user_id,
+total_price,
+status,
+```
+
+...och skapas automatiskt varje gång
+en ny bokning görs.
+
+### Hämta alla fakturor
+
+```
+GET /v1/invoice
+```
+
+Result:
+```
+{
+    "invoice": [
+        {
+            "id": 1,
+            "log_id": 1,
+            "user_id": 2101010001,
+            "total_price": 10,
+            "status": "pending"
+        },
+        {
+            "id": 2,
+            "log_id": 2,
+            "user_id": 2101030003,
+            "total_price": 15.5,
+            "status": "payed"
+        },
+    ...
+    ]
+}
+```
+
+### Hämta en specifik faktura (faktura-id)
+
+```
+GET v1/invoice/id/[invoice_id]
+```
+
+Result for "1":
+```
+{
+    "invoice": {
+        "id": 1,
+        "log_id": 1,
+        "user_id": 2101010001,
+        "total_price": 10,
+        "status": "pending"
+    }
+}
+```
+
+### Uppdatera en faktura
+
+```
+PUT v1/invoice/id/[invoice_id]
+```
+
+Optional parameters:
+```
+total_price
+status
+```
+
+Please note that you can only set the 'status'
+to either 'pending' or 'payed'.
+
+Result:
+```
+status(200) - "Invoice updated successfully"
+```
+Possible errors:
+```
+status(404) "Invoice doesn't exist"
+status(400) "'status' must be one of: payed, pending"
+```
+
+### Radera en faktura
+
+```
+DELETE /v1/invoice/id/[invoice_id]
+```
+
+Required parameters:
+```
+id
+```
+Result:
+```
+status(200) 'Invoice successfully deleted'
+```
+Possible errors (besides from db-errors):
+```
+status(404) 'Invoice doesn't exist'
 ```
