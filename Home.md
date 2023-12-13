@@ -6,6 +6,7 @@ AB". Funktionaliteten är samlad under olika underrubriker beroende på vilken d
 
 ### Innehåll
 
+- [Important](#important)
 - [Users](#users)
 - [City](#city)
 - [Bikes](#bikes)
@@ -14,18 +15,20 @@ AB". Funktionaliteten är samlad under olika underrubriker beroende på vilken d
 - [Price](#price)
 - [Parking](#parking)
 
+## Important
+
+Notera att du MÅSTE vara autentiserad med ett GitHub-konto för att få ta del av API:t.
+Alla requests som görs utan en autentisering kommer annars att returnera svaret
+'status(500) "You don't have permission to be here"'
+
 ## USERS
 
 En användare har följande attribut:
 ```
 id
+username
 role
-first_name
-last_name
-phone
-mail
 balance
-subscriber
 ```
 
 ### Hämta alla kunder
@@ -40,30 +43,22 @@ Result:
     "users": [
         {
             "id": 2101010001,
+            "username": "horselover1337",
             "role": "customer",
-            "first_name": "John",
-            "last_name": "Doe",
-            "phone": "123456789",
-            "mail": "john.doe@example.com",
-            "balance": 50,
-            "subscriber": 1
+            "balance": 0
         },
         {
             "id": 2101020002,
+            "username": "gurkOlle",
             "role": "customer",
-            "first_name": "Jane",
-            "last_name": "Smith",
-            "phone": "987654321",
-            "mail": "jane.smith@example.com",
-            "balance": 30,
-            "subscriber": 0
+            "balance": 100
         },
     ...
     ]
 }
 ```
 
-### Hämta EN kund via födelsedatum (id)
+### Hämta EN kund via id
 
 ```
 GET /v1/users/id/[user_id]
@@ -73,15 +68,11 @@ Result for "2101010001":
 ```
 {
     "user": {
-        "id": 2101010001,
-        "role": "customer",
-        "first_name": "John",
-        "last_name": "Doe",
-        "phone": "123456789",
-        "mail": "john.doe@example.com",
-        "balance": 50,
-        "subscriber": 1
-    }
+            "id": 2101010001,
+            "username": "horselover1337",
+            "role": "customer",
+            "balance": 0
+        }
 }
 ```
 
@@ -151,29 +142,21 @@ Result for "2101010001/1":
 GET /v1/users/name/[name]
 ```
 
-Result for "john":
+Result for "h":
 ```
 {
     "users": [
         {
             "id": 2101010001,
+            "username": "horselover1337",
             "role": "customer",
-            "first_name": "John",
-            "last_name": "Doe",
-            "phone": "123456789",
-            "mail": "john.doe@example.com",
-            "balance": 50,
-            "subscriber": 1
+            "balance": 0
         },
         {
             "id": 2101030003,
+            "username": "githubForever",
             "role": "customer",
-            "first_name": "Alice",
-            "last_name": "Johnson",
-            "phone": "555111222",
-            "mail": "alice.johnson@example.com",
-            "balance": 20,
-            "subscriber": 1
+            "balance": 200
         }
     ]
 }
@@ -186,17 +169,13 @@ POST /v1/users
 Required parameters:
 ```
 id
-first_name
-last_name
-phone
-mail
+username
 ```
 
 Optional parameters:
 ```
 role
 balance
-subscriber
 ```
 Result:
 ```
@@ -204,7 +183,9 @@ status(200) - 'User created successfully'
 ```
 Possible errors (if 'id' already exists):
 ```
-status(500) 'Validation error' 
+status(500) 'Validation error'
+status(400) "'Balance' must be a number!"
+status(404) "Role must be either 'customer' or 'admin'"
 ```
 
 ### Uppdatera en användare
@@ -217,12 +198,7 @@ Please note that "id" can't be updated.
 Optional parameters:
 ```
 role
-first_name
-last_name
-phone
-mail
 balance
-subscriber
 ```
 Result:
 ```
@@ -231,6 +207,8 @@ status(200) - 'User updated successfully'
 Possible errors (besides from db-errors):
 ```
 status(404) 'User doesn't exist'
+status(404) "'Balance' must be a number!"
+status(404) "Role must be either 'customer' or 'admin'"
 ```
 
 ### Ta bort en användare
@@ -359,7 +337,7 @@ city_id
 speed
 position
 state
-disabled
+low_battery
 ```
 
 ### Hämta alla cyklar
@@ -378,17 +356,17 @@ Result:
             "city_id": 1,
             "speed": 25,
             "position": "59.3293, 18.0686",
-            "state": "active",
-            "disabled": 0
+            "state": "occupied",
+            "low_battery": false
         },
         {
             "id": 2,
             "battery": 60,
-            "city_id": 2,
-            "speed": 22.5,
+            "city_id": 1,
+            "speed": 0,
             "position": "59.3099, 18.0752",
-            "state": "inactive",
-            "disabled": 1
+            "state": "disabled",
+            "low_battery": false
         },
     ...
     ]
@@ -467,7 +445,8 @@ Result for "4":
         "city_id": 4,
         "speed": 20,
         "position": "59.8586, 17.6389",
-        "state": "occupied"
+        "state": "occupied",
+        "low_battery": false
     }
 }
 ```
@@ -488,7 +467,8 @@ Result for "5":
             "city_id": 5,
             "speed": 0,
             "position": "58.4108, 15.6214",
-            "state": "available"
+            "state": "available",
+            "low_battery": false
         }
     ]
 }
@@ -565,7 +545,7 @@ start_time
 start_location
 stop_time
 stop_location
-price FLOAT
+price
 ```
 
 ### Hämta alla bokningar
@@ -645,7 +625,6 @@ Possible errors:
 ```
 User-related:
     status(400) 'User doesn't exist'
-    status(400) 'Balance is too low'
     status(400) 'User already has an active booking'
 
 Bike-related:
@@ -793,7 +772,7 @@ free_parking_fee,
 start_free_park_discount
 ```
 
-### Hämta alla prisgrupper
+### Hämta priser
 
 ```
 GET /v1/price
@@ -814,53 +793,10 @@ Result:
 }
 ```
 
-### Hämta specifik prisgrupp (id)
+### Uppdatera priser
 
 ```
-GET /v1/price/id/[price_id]
-```
-
-Result for "1":
-```
-{
-    "price": {
-        "id": 1,
-        "start_fee": 20,
-        "cost_per_minute": 3,
-        "free_parking_fee": 20,
-        "start_free_park_discount": 0.5
-    }
-}
-```
-
-### Skapa en ny prisgrupp
-
-```
-POST v1/price
-```
-
-Required parameters:
-```
-start_fee,
-cost_per_minute,
-free_parking_fee,
-start_free_park_discount
-```
-
-Result:
-```
-status(200) "Price created successfully"
-```
-Possible errors (besides from db-errors):
-```
-status(400) "Missing required fields"
-status(400) "Values must be floats"
-```
-
-### Uppdatera en prisgrupp
-
-```
-PUT v1/price/id/[price_id]
+PUT v1/price/
 ```
 
 Optional parameters:
@@ -881,24 +817,6 @@ status(404) "PriceType doesn't exist"
 status(400) "Values must be floats"
 ```
 
-### Radera en prisgrupp
-
-```
-DELETE /v1/price/id/[price_id]
-```
-
-Required parameters:
-```
-id
-```
-Result:
-```
-status(200) 'Price successfully deleted'
-```
-Possible errors (besides from db-errors):
-```
-status(404) 'Price doesn't exist'
-```
 
 ## PARKING
 
